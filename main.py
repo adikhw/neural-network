@@ -1,6 +1,39 @@
+import matplotlib.pyplot as plt 
+import numpy as np
+
+from nn.neuron import Neuron
+from nn.viz import plot_boundary_line
+
+
+def run_gate():
+    X = np.array([[0,0], [0,1], [1,0], [1,1]], dtype=float)
+    choice = input("AND / OR: ").strip().lower()
+
+    if choice == "and":
+        y = np.array([[0], [0], [0], [1]], dtype=float)
+    elif choice == "or":
+        y = np.array([[0], [1], [1], [1]], dtype=float)
+    else:
+        print("Please type AND or OR")
+        return
+
+    neuron = Neuron(2)
+    plt.ion()
+
+    for step in range(500):
+        loss = neuron.train_step(X, y, 1.0)
+        if step % 20 == 0:
+            print(f"Step {step} | Loss {loss:.3f}")
+            plot_boundary_line(neuron, X, y, step, loss)
+
+    print( (neuron.forward(X) > 0.5).astype(int))
+    plt.ioff()
+    plt.show()
+
+    
 def main():
     menus = {
-        # "1": run_and_or,
+         "1": run_gate,
         # "2": run_xor,
         # "3": train_mnist,
         # "4": run_canvas,
@@ -20,7 +53,7 @@ def main():
 
         if choice == "0":
             break
-
+        
         if choice not in menus:
             print("Option not available")
         else:
