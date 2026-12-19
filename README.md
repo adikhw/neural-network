@@ -14,15 +14,28 @@ Project ini dibuat untuk belajar, bukan untuk dipakai produksi.
 
 ## Tahapan
 
-1. Satu neuron yang belajar gerbang AND dan OR
+1. Satu neuron yang belajar gerbang AND dan OR ✅ ([AND](docs/AND.md), [OR](docs/OR.md))
 2. Jaringan kecil yang memecahkan XOR
 3. Model pengenal angka tulisan tangan (MNIST)
 4. Kanvas untuk menggambar angka dan melihat tebakan model
 5. Visualisasi bobot, confusion matrix, dan tebakan yang salah
 
+## Gerbang AND dan OR
+
+Tahap pertama memakai satu neuron untuk belajar gerbang logika AND dan OR. Neuron dilatih selama 500 langkah, dan tiap 20 langkah garis pemisahnya digambar ulang secara langsung, jadi kita bisa melihat neuron "belajar" menggeser garisnya.
+
+![Garis pemisah gerbang AND](docs/AND_visualization.png)
+
+Titik merah adalah output 1 dan titik biru adalah output 0. Setelah dilatih, garis memisahkan titik (1, 1) dari tiga titik lainnya.
+
+Penjelasan lengkap:
+
+- [Gerbang AND](docs/AND.md)
+- [Gerbang OR](docs/OR.md)
+
 ## Status
 
-🚧 **Work in progress.**
+🚧 **Work in progress.** Tahap 1 selesai, tahap 2 sampai 5 belum dikerjakan.
 
 ## Menjalankan
 
@@ -30,3 +43,5 @@ Project ini dibuat untuk belajar, bukan untuk dipakai produksi.
 uv run python main.py
 uv run python -m pytest -v
 ```
+
+Pilih menu `1` untuk AND/OR, lalu ketik `and` atau `or`.
