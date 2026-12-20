@@ -15,7 +15,7 @@ Project ini dibuat untuk belajar, bukan untuk dipakai produksi.
 ## Tahapan
 
 1. Satu neuron yang belajar gerbang AND dan OR ✅ ([AND](docs/AND.md), [OR](docs/OR.md))
-2. Jaringan kecil yang memecahkan XOR
+2. Jaringan kecil yang memecahkan XOR ✅ ([XOR](docs/XOR.md))
 3. Model pengenal angka tulisan tangan (MNIST)
 4. Kanvas untuk menggambar angka dan melihat tebakan model
 5. Visualisasi bobot, confusion matrix, dan tebakan yang salah
@@ -33,9 +33,21 @@ Penjelasan lengkap:
 - [Gerbang AND](docs/AND.md)
 - [Gerbang OR](docs/OR.md)
 
+## Gerbang XOR
+
+XOR tidak bisa dipisah dengan satu garis lurus, jadi satu neuron tidak cukup. Tahap kedua memakai jaringan `[2, 4, 2]` dengan satu hidden layer (tanh), output softmax, dan loss cross-entropy. Di sini backpropagation ditulis sendiri untuk pertama kalinya.
+
+![Hasil training XOR](docs/XOR_visualization.png)
+
+Kiri: peta warna tebakan jaringan, merah untuk kelas 1 dan biru untuk kelas 0. Daerahnya terbelah melengkung sehingga titik (0, 1) dan (1, 0) terpisah dari (0, 0) dan (1, 1). Kanan: grafik loss yang turun dari sekitar 0.69 mendekati 0 selama 2000 epoch.
+
+Backpropagation diverifikasi dengan gradient check, yaitu membandingkan gradien hasil `backward` dengan gradien numerik, lewat tes otomatis.
+
+Penjelasan lengkap: [Gerbang XOR](docs/XOR.md)
+
 ## Status
 
-🚧 **Work in progress.** Tahap 1 selesai, tahap 2 sampai 5 belum dikerjakan.
+🚧 **Work in progress.** Tahap 1 dan 2 selesai, tahap 3 sampai 5 belum dikerjakan.
 
 ## Menjalankan
 
@@ -44,4 +56,7 @@ uv run python main.py
 uv run python -m pytest -v
 ```
 
-Pilih menu `1` untuk AND/OR, lalu ketik `and` atau `or`.
+Menu yang tersedia saat ini:
+
+- `1` untuk AND/OR, lalu ketik `and` atau `or`
+- `2` untuk XOR, peta warna dan grafik loss tampil dan diperbarui selama training
