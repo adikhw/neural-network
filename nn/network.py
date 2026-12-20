@@ -1,6 +1,6 @@
 import numpy as np
 
-from nn.activations import relu, softmax, tanh
+from nn.activations import relu, relu_grad, softmax, tanh, tanh_grad
 
 
 class Network:
@@ -37,6 +37,32 @@ class Network:
             self.layer_outputs.append(a)
 
         return a
+
+    def backward(self, Y):
+        N = len(Y)
+        L = len(self.weights)
+        grads_w = [None] * L
+        grads_b = [None] * L
+        delta = (self.layer_outputs[L] - Y) / N 
+
+        for i in range(L - 1, -1, -1):
+            a_prev = self.layer_outputs[i]
+            grads_w[i] = a_prev.T @ delta
+            grads_b[i] = np.sum(delta, axis=0, keepdims=True)
+
+            if i > 0:
+                if self.hidden == "relu":
+                    deriv = relu_grad(a_prev)
+                else:
+                    deriv = tanh_grad(a_prev)
+                delta = (delta @ self.weights[i].T) * deriv
+
+        return (grads_w, grads_b)
+
+    def update(self, grads_w, grads_b, lr):
+        for i in range(len(self.weights)):
+            self.weights[i] = self.weights[i] - lr * grads_w[i]
+            self.biases[i] = self.biases[i] - lr * grads_b[i]
 
     def predict(self, X):
         return self.forward(X).argmax(axis=1)
