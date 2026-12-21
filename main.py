@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -7,7 +9,6 @@ from nn.network import Network
 from nn.neuron import Neuron
 from nn.train import one_hot, train
 from nn.viz import plot_boundary_line, plot_samples, plot_xor
-
 
 def run_gate():
     X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)
@@ -65,6 +66,10 @@ def run_mnist():
         print(f"epoch {epoch}  loss {history[-1]:.4f}  train {train_acc:.2%}  test {test_acc:.2%}")
 
     train(net, X_train, one_hot(y_train, 10), 10, 0.1, 64, on_epoch)
+    Path("models").mkdir(parents=True, exist_ok=True)
+    net.save("models/mnist.npz")
+
+
 
 
 def main():
