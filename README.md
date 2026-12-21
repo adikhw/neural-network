@@ -16,7 +16,7 @@ Project ini dibuat untuk belajar, bukan untuk dipakai produksi.
 
 1. Satu neuron yang belajar gerbang AND dan OR ✅ ([AND](docs/AND.md), [OR](docs/OR.md))
 2. Jaringan kecil yang memecahkan XOR ✅ ([XOR](docs/XOR.md))
-3. Model pengenal angka tulisan tangan (MNIST)
+3. Model pengenal angka tulisan tangan (MNIST) ✅ ([MNIST](docs/MNIST.md), [sampel data](docs/SAMPLES.md))
 4. Kanvas untuk menggambar angka dan melihat tebakan model
 5. Visualisasi bobot, confusion matrix, dan tebakan yang salah
 
@@ -45,9 +45,22 @@ Backpropagation diverifikasi dengan gradient check, yaitu membandingkan gradien 
 
 Penjelasan lengkap: [Gerbang XOR](docs/XOR.md)
 
+## Angka tulisan tangan (MNIST)
+
+Tahap ketiga melatih jaringan `[784, 128, 10]` untuk mengenali angka 0 sampai 9 dari gambar 28x28 piksel. Akurasi pada data uji mencapai **97.65%** setelah 10 epoch.
+
+![Sampel data MNIST](docs/SAMPLES.png)
+
+![Loss dan akurasi training MNIST](docs/MNIST_visualization.png)
+
+Penjelasan lengkap:
+
+- [Sampel data](docs/SAMPLES.md)
+- [Training MNIST](docs/MNIST.md)
+
 ## Status
 
-🚧 **Work in progress.** Tahap 1 dan 2 selesai, tahap 3 sampai 5 belum dikerjakan.
+🚧 **Work in progress.** Tahap 1 sampai 3 selesai, tahap 4 dan 5 belum dikerjakan.
 
 ## Menjalankan
 
@@ -60,3 +73,4 @@ Menu yang tersedia saat ini:
 
 - `1` untuk AND/OR, lalu ketik `and` atau `or`
 - `2` untuk XOR, peta warna dan grafik loss tampil dan diperbarui selama training
+- `3` untuk training MNIST. Data diunduh otomatis saat pertama kali, 25 sampel ditampilkan (tutup jendelanya untuk mulai training), lalu grafik diperbarui tiap epoch. Model disimpan ke `models/mnist.npz`
