@@ -1,10 +1,12 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
+from nn.data import load_mnist
+from nn.metrics import accuracy
 from nn.network import Network
 from nn.neuron import Neuron
 from nn.train import one_hot, train
-from nn.viz import plot_boundary_line, plot_xor
+from nn.viz import plot_boundary_line, plot_samples, plot_xor
 
 
 def run_gate():
@@ -53,11 +55,23 @@ def run_xor():
     plt.show()
 
 
+def run_mnist():
+    (X_train, y_train, X_test, y_test) = load_mnist()
+    net = Network([784, 128, 10], "relu")
+
+    def on_epoch(epoch, history):
+        train_acc = accuracy(net, X_train[:10000], y_train[:10000])
+        test_acc = accuracy(net, X_test, y_test)
+        print(f"epoch {epoch}  loss {history[-1]:.4f}  train {train_acc:.2%}  test {test_acc:.2%}")
+
+    train(net, X_train, one_hot(y_train, 10), 10, 0.1, 64, on_epoch)
+
+
 def main():
     menus = {
         "1": run_gate,
         "2": run_xor,
-        # "3": train_mnist,
+        "3": run_mnist,
         # "4": run_canvas,
         # "5": run_visual
     }
