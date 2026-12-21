@@ -35,3 +35,16 @@ def plot_xor(net, X, labels, history):
     plt.subplot(1, 2, 2)
     plt.plot(history)
     plt.pause(0.01)
+
+
+def plot_samples(X, y):
+    indices = np.random.choice(len(X), size=25, replace=False)
+    for i in range(25):
+        index = indices[i]
+        plt.subplot(5, 5, i + 1)
+        plt.imshow(X[index].reshape(28, 28), cmap="gray")
+        plt.title(y[index])
+        plt.axis("off")
+
+    plt.tight_layout()
+    plt.show()
