@@ -66,3 +66,19 @@ class Network:
 
     def predict(self, X):
         return self.forward(X).argmax(axis=1)
+
+    def save(self, path):
+        arrays = {"sizes": self.sizes, "hidden": self.hidden}
+        for i in range(len(self.weights)):
+            arrays[f"w{i}"] = self.weights[i]
+            arrays[f"b{i}"] = self.biases[i]
+        np.savez(path, **arrays)
+
+    @classmethod
+    def load(cls, path):
+        data = np.load(path)
+        net = cls(data["sizes"].tolist(), str(data["hidden"]))
+        for i in range(len(net.weights)):
+            net.weights[i] = data[f"w{i}"]
+            net.biases[i] = data [f"b{i}"]
+        return net
