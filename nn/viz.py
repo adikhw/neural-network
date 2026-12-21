@@ -48,3 +48,19 @@ def plot_samples(X, y):
 
     plt.tight_layout()
     plt.show()
+
+def plot_dashboard(losses, train_acc, test_acc):
+    plt.clf()
+
+    plt.subplot(1, 2, 1)
+    plt.plot(losses)
+    plt.title("loss")
+
+    plt.subplot(1, 2, 2)
+    plt.plot(train_acc, label="train")
+    plt.plot(test_acc, label="test")
+    plt.title("accuracy")
+    plt.legend()
+
+    plt.suptitle(f"test acc {test_acc[-1]:.2%}")
+    plt.pause(0.01)

@@ -8,7 +8,7 @@ from nn.metrics import accuracy
 from nn.network import Network
 from nn.neuron import Neuron
 from nn.train import one_hot, train
-from nn.viz import plot_boundary_line, plot_samples, plot_xor
+from nn.viz import plot_boundary_line, plot_samples, plot_xor, plot_dashboard
 
 def run_gate():
     X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)
@@ -58,16 +58,28 @@ def run_xor():
 
 def run_mnist():
     (X_train, y_train, X_test, y_test) = load_mnist()
+    plot_samples(X_train, y_train)
     net = Network([784, 128, 10], "relu")
+
+    train_accs = []
+    test_accs = []
+    plt.ion()
 
     def on_epoch(epoch, history):
         train_acc = accuracy(net, X_train[:10000], y_train[:10000])
         test_acc = accuracy(net, X_test, y_test)
+        train_accs.append(train_acc)
+        test_accs.append(test_acc)
         print(f"epoch {epoch}  loss {history[-1]:.4f}  train {train_acc:.2%}  test {test_acc:.2%}")
+        plot_dashboard(history, train_accs, test_accs)
 
     train(net, X_train, one_hot(y_train, 10), 10, 0.1, 64, on_epoch)
+
     Path("models").mkdir(parents=True, exist_ok=True)
     net.save("models/mnist.npz")
+
+    plt.ioff()
+    plt.show()
 
 
 
