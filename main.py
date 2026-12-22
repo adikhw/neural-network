@@ -3,6 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
+from nn.canvas import run_canvas
 from nn.data import load_mnist
 from nn.metrics import accuracy
 from nn.network import Network
@@ -82,6 +83,12 @@ def run_mnist():
     plt.show()
 
 
+def run_drawing():
+    if not Path("models/mnist.npz").exists():
+        print("Train the model first (menu 3)")
+        return
+    net = Network.load("models/mnist.npz")
+    run_canvas(net)
 
 
 def main():
@@ -89,7 +96,7 @@ def main():
         "1": run_gate,
         "2": run_xor,
         "3": run_mnist,
-        # "4": run_canvas,
+        "4": run_drawing,
         # "5": run_visual
     }
 
