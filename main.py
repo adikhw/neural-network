@@ -5,11 +5,19 @@ import numpy as np
 
 from nn.canvas import run_canvas
 from nn.data import load_mnist
-from nn.metrics import accuracy
+from nn.metrics import accuracy, confusion_matrix, wrong_indices
 from nn.network import Network
 from nn.neuron import Neuron
 from nn.train import one_hot, train
-from nn.viz import plot_boundary_line, plot_samples, plot_xor, plot_dashboard
+from nn.viz import (
+    plot_boundary_line,
+    plot_confusion,
+    plot_dashboard,
+    plot_mistakes,
+    plot_samples,
+    plot_weights,
+    plot_xor,
+)
 
 def run_gate():
     X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)
@@ -91,13 +99,32 @@ def run_drawing():
     run_canvas(net)
 
 
+def run_visuals():
+    if not Path("models/mnist.npz").exists():
+        print("Train the model first (menu 3)")
+        return
+
+    net = Network.load("models/mnist.npz")
+    (_, _, X_test, y_test) = load_mnist()
+    y_pred = net.predict(X_test)
+    print(f"test accuracy: {accuracy(net, X_test, y_test):.2%}")
+
+    plt.figure()
+    plot_weights(net)
+    plt.figure()
+    plot_confusion(confusion_matrix(y_test, y_pred))
+    plt.figure()
+    plot_mistakes(X_test, y_test, y_pred, wrong_indices(y_test, y_pred))
+    plt.show()
+
+
 def main():
     menus = {
         "1": run_gate,
         "2": run_xor,
         "3": run_mnist,
         "4": run_drawing,
-        # "5": run_visual
+        "5": run_visuals,
     }
 
     while True:

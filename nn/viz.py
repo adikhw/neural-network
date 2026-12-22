@@ -64,3 +64,33 @@ def plot_dashboard(losses, train_acc, test_acc):
 
     plt.suptitle(f"test acc {test_acc[-1]:.2%}")
     plt.pause(0.01)
+
+
+def plot_weights(net):
+    W = net.weights[0]
+    for i in range(25):
+        column = W[:, i]
+        plt.subplot(5, 5, i + 1)
+        limit = np.abs(column).max()
+        plt.imshow(column.reshape(28, 28), cmap="RdBu", vmin=-limit, vmax=limit)
+        plt.axis("off")
+
+
+def plot_confusion(matrix):
+    plt.imshow(matrix, cmap="Blues")
+    for row in range(10):
+        for col in range(10):
+            plt.text(col, row, matrix[row, col], ha="center", va="center")
+    plt.xlabel("predicted")
+    plt.ylabel("actual")
+    plt.colorbar()
+    plt.tight_layout()
+
+
+def plot_mistakes(X, y_true, y_pred, wrong):
+    for i, index in enumerate(wrong[:25]):
+        plt.subplot(5, 5, i + 1)
+        plt.imshow(X[index].reshape(28, 28), cmap="gray")
+        plt.title(f"{y_true[index]} -> {y_pred[index]}")
+        plt.axis("off")
+    plt.tight_layout()
