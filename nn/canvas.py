@@ -12,6 +12,7 @@ TRACK = "#262626"
 MUTED = "#737373"
 ACCENT = "#f5f5f5"
 FONT = "Helvetica"
+GRAYS = [f"#{v:02x}{v:02x}{v:02x}" for v in range(256)]
 
 
 def mix(color_a, color_b, t):
@@ -23,50 +24,83 @@ def mix(color_a, color_b, t):
 def run_canvas(net):
     root = tk.Tk()
     root.title("Digit Recognizer")
-    root.configure(bg=BG, padx=16, pady=16)
+    root.configure(bg=BG, padx=12, pady=12)
     root.resizable(False, False)
 
     def make_canvas(width, height, color, **grid):
         widget = tk.Canvas(root, width=width, height=height, bg=color, highlightthickness=0)
-        widget.grid(padx=6, pady=6, **grid)
+        widget.grid(padx=5, pady=5, **grid)
         return widget
 
     screen = make_canvas(SIZE, SIZE, "black", row=0, column=0)
     screen.configure(cursor="crosshair")
-    brain = make_canvas(SIZE, 180, CARD, row=1, column=0)
-    panel = make_canvas(320, SIZE + 192, CARD, row=0, column=1, rowspan=2)
+    chart = make_canvas(SIZE, 160, CARD, row=1, column=0)
+    graph = make_canvas(520, SIZE, CARD, row=0, column=1)
+    detail = make_canvas(520, 160, CARD, row=1, column=1)
 
     img = np.zeros((SIZE, SIZE))
     yy, xx = np.ogrid[:SIZE, :SIZE]
     last = None
     pending = False
+    history = []
+    hovered = None
 
-   
-    panel.create_text(160, 24, text="PREDICTION", fill=MUTED, font=(FONT, 11, "bold"))
-    big = panel.create_text(160, 115, text="?", fill=ACCENT, font=(FONT, 110, "bold"))
-    sure = panel.create_text(160, 205, text="draw a digit", fill=MUTED, font=(FONT, 13))
-    bars, labels = [], []
+    def title(widget, x, text):
+        return widget.create_text(x, 12, text=text, fill=MUTED, font=(FONT, 9, "bold"))
+
+    def picture(widget, x, y):
+        holder = widget.create_image(x, y, anchor="nw")
+        keep = []
+
+        def show(values):
+            small = tk.PhotoImage(master=root, width=28, height=28)
+            rows = values.reshape(28, 28)
+            small.put(" ".join("{" + " ".join(GRAYS[int(v)] for v in row) + "}" for row in rows))
+            keep[:] = [small.zoom(5)]
+            widget.itemconfig(holder, image=keep[0])
+
+        show(np.zeros(784))
+        return show
+
+    title(graph, 80, "INPUT")
+    title(graph, 275, "HIDDEN (hover me)")
+    title(graph, 455, "OUTPUT")
+    links = graph.create_line(0, 0, 0, 0, state="hidden")
+    show_input = picture(graph, 10, 140)
+    spots = [(250 + (i % 4) * 17, 35 + (i // 4) * 11.8 + (i % 2) * 4) for i in range(128)]
+    nodes = [graph.create_oval(x - 4, y - 4, x + 4, y + 4, fill=TRACK, width=0) for x, y in spots]
+    outputs, numbers, percents = [], [], []
     for digit in range(10):
-        y = 240 + digit * 34
-        labels.append(panel.create_text(24, y + 9, text=str(digit), fill=MUTED, font=(FONT, 13, "bold")))
-        panel.create_rectangle(44, y, 244, y + 18, fill=TRACK, width=0)
-        bar = panel.create_rectangle(44, y, 44, y + 18, fill=MUTED, width=0)
-        percent = panel.create_text(308, y + 9, anchor="e", fill=MUTED, font=(FONT, 10))
-        bars.append((bar, percent, y))
+        y = 40 + digit * 40
+        outputs.append(graph.create_oval(420, y - 14, 448, y + 14, fill=TRACK, width=0))
+        numbers.append(graph.create_text(434, y, text=str(digit), fill=ACCENT, font=(FONT, 13, "bold")))
+        percents.append(graph.create_text(508, y, anchor="e", fill=MUTED, font=(FONT, 10)))
 
-    
-    brain.create_text(80, 16, text="MODEL INPUT 28x28", fill=MUTED, font=(FONT, 9, "bold"))
-    brain.create_text(290, 16, text="128 HIDDEN NEURONS", fill=MUTED, font=(FONT, 9, "bold"))
-    pixels = [
-        brain.create_rectangle(10 + c * 5, 30 + r * 5, 15 + c * 5, 35 + r * 5, fill="black", width=0)
-        for r in range(28)
-        for c in range(28)
-    ]
-    neurons = [
-        brain.create_rectangle(170 + c * 15, 40 + r * 15, 183 + c * 15, 53 + r * 15, fill=TRACK, width=0)
-        for r in range(8)
-        for c in range(16)
-    ]
+    title(detail, 90, "MODEL INPUT")
+    title(detail, 260, "WHY THIS DIGIT?")
+    neuron_title = title(detail, 430, "NEURON WEIGHTS")
+    show_model = picture(detail, 20, 20)
+    show_why = picture(detail, 190, 20)
+    show_neuron = picture(detail, 360, 20)
+
+    def draw_chart():
+        chart.delete("all")
+        title(chart, 110, "CONFIDENCE PER STROKE")
+        if not history:
+            return
+        best = history[-1].argmax()
+        chart.create_text(390, 14, text=str(best), fill=ACCENT, font=(FONT, 18, "bold"))
+        step = 390 / max(len(history) - 1, 1)
+        points, previous = [], None
+        for i, probs in enumerate(history):
+            x = 15 + i * step
+            points += [x, 145 - probs[best] * 100]
+            guess = probs.argmax()
+            if guess != previous:
+                chart.create_text(x, 33, text=str(guess), fill=MUTED, font=(FONT, 10))
+                previous = guess
+        if len(history) > 1:
+            chart.create_line(points, fill=ACCENT, width=2)
 
     def update():
         nonlocal pending
@@ -77,23 +111,51 @@ def run_canvas(net):
         x = preprocess(img)
         probs = net.forward(x)[0]
         best = int(probs.argmax())
+        w1, w2 = net.weights[0], net.weights[1]
+        hidden = np.maximum(x @ w1 + net.biases[0], 0)[0]
 
-        panel.itemconfig(big, text=str(best))
-        panel.itemconfig(sure, text=f"{probs[best]:.1%} confident")
-        for digit, (bar, percent, y) in enumerate(bars):
-            color = ACCENT if digit == best else MUTED
-            panel.coords(bar, 44, y, 44 + probs[digit] * 200, y + 18)
-            panel.itemconfig(bar, fill=color)
-            panel.itemconfig(labels[digit], fill=color)
-            panel.itemconfig(percent, text=f"{probs[digit]:.1%}", fill=color)
+        show_input(x[0] * 255)
+        show_model(x[0] * 255)
 
-        for item, value in zip(pixels, np.clip(x[0], 0, 1)):
-            brain.itemconfig(item, fill=mix("#000000", "#ffffff", value))
+        heat = (w1 @ ((hidden > 0) * w2[:, best])) * x[0]
+        heat /= max(np.abs(heat).max(), 1e-9)
+        show_why(np.where(x[0] > 0.05, 110 + heat * 145, 0))
 
-        hidden = np.maximum(x @ net.weights[0] + net.biases[0], 0)[0]
         strength = hidden / max(hidden.max(), 1e-9)
-        for item, value in zip(neurons, strength):
-            brain.itemconfig(item, fill=mix(TRACK, ACCENT, value))
+        for node, value in zip(nodes, strength):
+            graph.itemconfig(node, fill=mix(TRACK, ACCENT, value))
+        for digit in range(10):
+            graph.itemconfig(outputs[digit], fill=mix(TRACK, ACCENT, probs[digit]))
+            graph.itemconfig(numbers[digit], fill="black" if probs[digit] > 0.5 else ACCENT)
+            color = ACCENT if digit == best else MUTED
+            graph.itemconfig(percents[digit], text=f"{probs[digit]:.1%}", fill=color)
+
+        # only the strongest paths to the winning digit
+        graph.delete("link")
+        support = hidden * w2[:, best]
+        top = [n for n in support.argsort()[-12:] if support[n] > 0]
+        for n in top:
+            level = support[n] / support[top].max()
+            color = mix(CARD, ACCENT, 0.2 + 0.8 * level)
+            row, col = divmod(int((x[0] * w1[:, n]).argmax()), 28)
+            nx, ny = spots[n]
+            graph.create_line(12 + col * 5, 142 + row * 5, nx, ny, fill=color, tags="link")
+            graph.create_line(nx, ny, 420, 40 + best * 40, fill=color, width=1 + 2 * level, tags="link")
+        graph.tag_lower("link", links)
+
+        history.append(probs)
+        draw_chart()
+
+    def on_hover(event):
+        nonlocal hovered
+        distance = [(event.x - x) ** 2 + (event.y - y) ** 2 for x, y in spots]
+        n = int(np.argmin(distance))
+        if distance[n] > 60 or n == hovered:
+            return
+        hovered = n
+        weights = net.weights[0][:, n]
+        show_neuron(128 + 127 * weights / max(np.abs(weights).max(), 1e-9))
+        detail.itemconfig(neuron_title, text=f"NEURON #{n} WEIGHTS")
 
     def schedule():
         nonlocal pending
@@ -125,17 +187,20 @@ def run_canvas(net):
     def on_clear(event=None):
         screen.delete("all")
         img[:] = 0
-        panel.itemconfig(big, text="?")
-        panel.itemconfig(sure, text="draw a digit")
-        for digit, (bar, percent, y) in enumerate(bars):
-            panel.coords(bar, 44, y, 44, y + 18)
-            panel.itemconfig(labels[digit], fill=MUTED)
-            panel.itemconfig(percent, text="")
-        for item in pixels:
-            brain.itemconfig(item, fill="black")
-        for item in neurons:
-            brain.itemconfig(item, fill=TRACK)
+        history.clear()
+        draw_chart()
+        graph.delete("link")
+        for node in nodes + outputs:
+            graph.itemconfig(node, fill=TRACK)
+        for item in numbers:
+            graph.itemconfig(item, fill=ACCENT)
+        for item in percents:
+            graph.itemconfig(item, text="")
+        for show in (show_input, show_model, show_why):
+            show(np.zeros(784))
 
+    draw_chart()
+    graph.bind("<Motion>", on_hover)
     screen.bind("<ButtonPress-1>", on_press)
     screen.bind("<B1-Motion>", on_draw)
     screen.bind("<Button-3>", on_clear)
