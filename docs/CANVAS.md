@@ -7,9 +7,15 @@ Kanvas ini dipakai untuk menguji model MNIST dengan tulisan sendiri. Jalankan `u
 ## Bagian layar
 
 - **Area gambar** (kiri atas): tempat menggambar angka dengan mouse.
-- **Prediction** (kanan): angka tebakan, tingkat keyakinan, dan peluang tiap angka 0 sampai 9.
-- **Model input 28x28** (kiri bawah): gambar setelah preprocessing, persis yang dilihat model.
-- **128 hidden neurons**: aktivasi hidden layer. Makin terang kotaknya, makin aktif neuronnya dibanding neuron lain pada gambar itu.
+- **Jaringan** (kanan atas): gambar input, 128 neuron hidden, dan 10 output beserta peluangnya. Garis menunjukkan maksimal 12 neuron yang paling mendukung angka tebakan. Ujung garis di sisi input berada di piksel yang paling memperkuat neuron tersebut.
+- **Confidence per stroke** (kiri bawah): deretan angka menandai pergantian tebakan selama menggambar. Garisnya menunjukkan peluang angka yang saat ini ditebak, dari awal goresan sampai sekarang.
+- **Model input**: gambar 28x28 setelah preprocessing, persis yang dilihat model.
+- **Why this digit?**: pengaruh tiap piksel goresan terhadap tebakan. Terang berarti mendukung, gelap berarti melawan.
+- **Neuron weights**: arahkan mouse ke salah satu neuron hidden untuk melihat bobotnya. Terang berarti positif, gelap berarti negatif, abu-abu tengah mendekati nol.
+
+## Why this digit
+
+Nilai tiap piksel dihitung dengan cara gradient x input: gradien skor angka tebakan ditarik mundur sampai ke piksel, lalu dikalikan nilai pikselnya. Ini perkiraan sederhana, bukan penjelasan lengkap tentang cara model memutuskan.
 
 ## Preprocessing
 

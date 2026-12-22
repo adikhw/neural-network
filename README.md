@@ -8,6 +8,7 @@
 
 Project belajar membangun neural network dari nol menggunakan NumPy, tanpa PyTorch, TensorFlow, atau scikit-learn. Forward pass, loss, backpropagation, dan gradient descent ditulis sendiri, lalu dipakai untuk mempelajari gerbang logika AND, OR, XOR, hingga mengenali angka tulisan tangan (MNIST) dengan akurasi **97.65%** pada data uji.
 
+Tujuannya memahami apa yang sebenarnya terjadi di dalam neural network, bukan membuat model untuk dipakai produksi. Semuanya berjalan lokal.
 
 ## Isi project
 
@@ -88,7 +89,7 @@ Menu `4` memuat model yang sudah dilatih, lalu membuka kanvas 420x420. Gambar an
 
 ![Kanvas pengenal angka](docs/CANVAS.png)
 
-Di layar juga tampil peluang 0 sampai 9, gambar 28x28 yang benar-benar masuk ke model, dan aktivasi 128 neuron hidden layer. Penjelasan: [Kanvas angka](docs/CANVAS.md)
+Layar juga menampilkan jaringan yang menyala, grafik keyakinan, peta piksel yang mendukung tebakan, dan bobot neuron yang bisa dilihat dengan mengarahkan mouse. Penjelasan: [Kanvas angka](docs/CANVAS.md)
 
 ## Visualisasi model
 
